@@ -43,8 +43,8 @@ function CaseCard({
     ? product.sidecarPcThumb[theme] : undefined;
 
   // New Hobbist palette: refresh all image candidates without renaming assets.
-  const coverRevision = product.slug === 'hobbist' && c.slug !== 'interests-library'
-    ? '7d18798' : undefined;
+  const coverRevision = product.slug === 'smetter' ? 'smetter-covers-v1'
+    : product.slug === 'hobbist' && c.slug !== 'interests-library' ? '7d18798' : undefined;
   const coverUrl = (url: string) => coverRevision ? `${url}?v=${coverRevision}` : url;
   const coverSrcSet = (url: string) => responsiveImage(url)?.split(',').map((candidate) => {
     const [src, ...descriptor] = candidate.trim().split(/\s+/);
@@ -54,7 +54,7 @@ function CaseCard({
   return (
     <div
       ref={cardRef}
-      className={`${styles.caseCardWrap} ${wide ? styles.caseCardWide : ''} ${sidecar ? styles.caseCardSidecar : ''} ${product.slug === 'hobbist' || product.slug === 'okk-pro' ? styles.fullBleedCaseCard : ''}`}
+      className={`${styles.caseCardWrap} ${wide ? styles.caseCardWide : ''} ${sidecar ? styles.caseCardSidecar : ''} ${product.slug === 'hobbist' || product.slug === 'okk-pro' || product.slug === 'smetter' ? styles.fullBleedCaseCard : ''}`}
     >
       <Link
         href={`/projects/${product.slug}/${c.slug}`}
@@ -91,7 +91,7 @@ function CaseCard({
                 className={styles.caseImgPhoto}
                 loading="lazy"
                 onError={(event) => {
-                  if (product.slug === 'hobbist' && pcThumb && event.currentTarget.currentSrc.includes('/thumb-pc-')) {
+                  if (pcThumb && event.currentTarget.currentSrc.includes('/thumb-pc-')) {
                     setPcFailed((previous) => ({ ...previous, [theme]: true }));
                     return;
                   }
@@ -274,7 +274,6 @@ function ProductBlock({ product }: { product: typeof projects[0] }) {
   const { locale } = useApp();
   const [activeTab, setActiveTab] = useState<'cases' | 'process'>('cases');
   const { ref: headRef, visible: headVisible } = useReveal<HTMLDivElement>();
-  const { ref: contentRef, visible: contentVisible } = useReveal<HTMLDivElement>();
   const productRef = useRef<HTMLDivElement>(null);
 
   const switchTab = (tab: 'cases' | 'process') => {
@@ -330,10 +329,7 @@ function ProductBlock({ product }: { product: typeof projects[0] }) {
         <p className={styles.productDesc}>{product.shortDesc[locale]}</p>
       )}
 
-      <div
-        ref={contentRef}
-        className={`${styles.productContent} ${contentVisible ? styles.productContentVisible : ''}`}
-      >
+      <div className={styles.productContent}>
         {activeTab === 'cases' ? (
           <CasesGrid product={product} />
         ) : (

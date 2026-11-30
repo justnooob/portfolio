@@ -23,56 +23,41 @@ export function useCardReveal<
       if (!card) return;
       if (prefersReducedMotion()) return;
 
-      let initialized = false;
-      const setup = () => {
-        if (initialized) return;
-        initialized = true;
-        gsap.from(card, {
-          opacity: 0,
-          y: 48,
-          scale: 0.96,
-          filter: 'blur(8px)',
-          clipPath: 'inset(0% 0% 100% 0% round 16px)',
-          duration: 0.95,
-          ease: EASE.out,
-          clearProps: 'filter,clipPath',
-          scrollTrigger: { trigger: card, start: 'top 90%', once: true },
-        });
-
-        // Мягкий parallax изображения внутри карточки.
-        // scale даёт запас по краям, чтобы сдвиг не обнажал фон контейнера.
-        const img = imgRef.current;
-        if (img) {
-          gsap.set(img, { scale: 1.14, transformOrigin: 'center center' });
-          gsap.fromTo(
-            img,
-            { yPercent: -5 },
-            {
-              yPercent: 5,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: card,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            }
-          );
-        }
+      // Keep cards visible by default. Animate only once actual intersection
+      // is observed, rather than hiding them while waiting for ScrollTrigger.
+      let observer: IntersectionObserver | undefined;
+      let animated = false;
+      const reveal = () => {
+        if (animated) return;
+        animated = true;
+        observer?.disconnect();
+        if (!card.isConnected) return;
+        gsap.fromTo(card,
+          { opacity: 0.35, y: 28, scale: 0.98 },
+          {
+            opacity: 1, y: 0, scale: 1, duration: 0.65, ease: EASE.out,
+            overwrite: 'auto', clearProps: 'opacity,transform',
+          }
+        );
       };
-      const initialize = contextSafe ? contextSafe(setup) : setup;
-      if (card.getBoundingClientRect().top < window.innerHeight + 400) {
-        initialize();
-        return;
+      const animate = contextSafe ? contextSafe(reveal) : reveal;
+      const rect = card.getBoundingClientRect();
+      if (rect.top >= window.innerHeight && typeof IntersectionObserver !== 'undefined') {
+        observer = new IntersectionObserver((entries) => {
+          if (entries.some(entry => entry.isIntersecting)) animate();
+        }, { threshold: 0 });
+        observer.observe(card);
       }
-      const observer = new IntersectionObserver((entries) => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          initialize();
-          observer.disconnect();
-        }
-      }, { rootMargin: '400px 0px' });
-      observer.observe(card);
-      return () => observer.disconnect();
+      // Cards already in view on navigation/anchor restoration stay visible.
+      const img = imgRef.current;
+      if (img) {
+        gsap.set(img, { scale: 1.14, transformOrigin: 'center center' });
+        gsap.fromTo(img, { yPercent: -5 }, {
+          yPercent: 5, ease: 'none',
+          scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },
+        });
+      }
+      return () => observer?.disconnect();
 
     },
     { scope: cardRef }
