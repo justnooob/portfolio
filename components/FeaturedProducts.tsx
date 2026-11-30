@@ -33,18 +33,19 @@ function CaseCard({
   const [darkFail, setDarkFail] = useState(false);
   const [lightFail, setLightFail] = useState(false);
   const [allFail, setAllFail] = useState(false);
+  const [pcFailed, setPcFailed] = useState<Partial<Record<'dark' | 'light', boolean>>>({});
 
   const thumb = theme === 'dark'
     ? (darkFail ? thumbFallback : thumbDark)
     : (lightFail ? thumbFallback : thumbLight);
 
-  const pcThumb = sidecar && product.sidecarPcThumb
+  const pcThumb = sidecar && product.sidecarPcThumb && !pcFailed[theme]
     ? product.sidecarPcThumb[theme] : undefined;
 
   return (
     <div
       ref={cardRef}
-      className={`${styles.caseCardWrap} ${wide ? styles.caseCardWide : ''} ${sidecar ? styles.caseCardSidecar : ''} ${product.slug === 'hobbist' ? styles.mobileCaseCard : ''} ${product.slug === 'okk-pro' ? styles.okkCaseCard : ''}`}
+      className={`${styles.caseCardWrap} ${wide ? styles.caseCardWide : ''} ${sidecar ? styles.caseCardSidecar : ''} ${product.slug === 'hobbist' || product.slug === 'okk-pro' ? styles.fullBleedCaseCard : ''}`}
     >
       <Link
         href={`/projects/${product.slug}/${c.slug}`}
@@ -67,20 +68,24 @@ function CaseCard({
             <picture>
               {pcThumb && responsiveImage(pcThumb) && <source media="(min-width: 1025px)"
                 type="image/webp" srcSet={responsiveImage(pcThumb)} sizes="(min-width: 1440px) 640px, 50vw" />}
-              {sidecar && product.sidecarPcThumb && (
+              {pcThumb && (
                 <source
                   media="(min-width: 1025px)"
-                  srcSet={theme === 'dark' ? product.sidecarPcThumb.dark : product.sidecarPcThumb.light}
+                  srcSet={pcThumb}
                 />
               )}
               {responsiveImage(thumb) && <source type="image/webp" srcSet={responsiveImage(thumb)}
-                sizes={product.slug === 'hobbist' && (wide || sidecar) ? '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 1000px' : wide ? '(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 900px' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px'} />}
+                sizes={wide ? '(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 900px' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px'} />}
               <img
                 src={thumb}
                 alt={c.name[locale]}
                 className={styles.caseImgPhoto}
                 loading="lazy"
-                onError={() => {
+                onError={(event) => {
+                  if (product.slug === 'hobbist' && pcThumb && event.currentTarget.currentSrc.includes('/thumb-pc-')) {
+                    setPcFailed((previous) => ({ ...previous, [theme]: true }));
+                    return;
+                  }
                   if (theme === 'dark') {
                     setDarkFail(true);
                     if (lightFail) setAllFail(true);
@@ -104,7 +109,7 @@ function CasesGrid({ product }: { product: typeof projects[0] }) {
   const cases = product.cases ?? [];
 
   return (
-    <div className={`${styles.casesGrid} ${product.slug === 'hobbist' ? styles.hobbistGrid : ''}`}>
+    <div className={styles.casesGrid}>
       {cases.map((c, i) => {
         const wide = cases.length === 5 && i === 0;
         const sidecar = cases.length === 5 && i === 1;

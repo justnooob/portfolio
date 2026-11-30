@@ -709,47 +709,12 @@
 .caseDesc{font-size:15px;line-height:1.5;color:var(--text-muted)}
 .caseImg{margin:0 10px 10px;border-radius:15px;background:var(--glass-media)}
 .caseImgPhoto{object-fit:contain;object-position:center}
-.mobileCaseCard .caseImg{aspect-ratio:3 / 2}
-.mobileCaseCard.caseCardSidecar .caseImg{aspect-ratio:auto;min-height:180px}
 .productTitleYear{font-size:.55em;font-weight:400;color:var(--text-muted);letter-spacing:0}
 .casesGrid{gap:16px}
-@media(max-width:768px){.caseCardText{padding:18px 18px 14px}.caseCard{border-radius:18px}.mobileCaseCard.caseCardSidecar .caseImg{aspect-ratio:3 / 2;min-height:0}.casesGrid{gap:12px}}
+@media(max-width:768px){.caseCardText{padding:18px 18px 14px}.caseCard{border-radius:18px}.casesGrid{gap:12px}}
 @media(prefers-reduced-motion:reduce){.caseCard{transition:none}.caseCard:hover{transform:none}}
 
 .caseCard{backdrop-filter:blur(12px) saturate(120%);-webkit-backdrop-filter:blur(12px) saturate(120%)}
-
-/* Hobbist thumbnails contain a full phone centered on a wide background.
-   Fill by height and crop only the surrounding horizontal whitespace. */
-.hobbistGrid { container-type: inline-size; }
-.mobileCaseCard .caseImg {
-  background: transparent;
-  margin: auto 10px 10px;
-  aspect-ratio: 3 / 2;
-}
-.mobileCaseCard .caseImg picture { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mobileCaseCard .caseImgPhoto {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover; object-position: center;
-}
-/* Both desktop hero cards share the same media height, independent of text wrapping. */
-@media (min-width: 1025px) {
-  .hobbistGrid { --hobbist-top-height: calc(44.444cqw - 18px); }
-  .mobileCaseCard.caseCardWide .caseImg,
-  .mobileCaseCard.caseCardSidecar .caseImg {
-    height: var(--hobbist-top-height);
-    flex: 0 0 var(--hobbist-top-height);
-    min-height: 0;
-    aspect-ratio: auto;
-  }
-}
-@media (min-width: 769px) and (max-width: 1024px) {
-  .hobbistGrid .caseCardWide { grid-column: span 1; }
-  .mobileCaseCard.caseCardSidecar .caseImg { aspect-ratio: 3 / 2; flex: none; min-height: 0; }
-}
-@media (max-width: 768px) {
-  .mobileCaseCard.caseCardSidecar .caseImg { aspect-ratio: 3 / 2; flex: none; min-height: 0; }
-}
 
 /* A continuous specular rim rather than a flat stroke. */
 .caseCard {
@@ -842,9 +807,8 @@
 :global([data-theme='dark']) .caseCard, :global([data-theme='dark']) .banner { backdrop-filter:blur(8px) saturate(130%); -webkit-backdrop-filter:blur(8px) saturate(130%); }
 :global([data-theme='dark']) .caseCard::after, :global([data-theme='dark']) .banner::after { padding:1px; }
 
-/* OKK artwork includes a safe decorative background around its centered UI.
-   Fill the actual responsive media rectangle rather than letterboxing the
-   slightly narrower 1654×951 assets inside a 16:9 slot. The desktop sidecar
-   still uses its own portrait source selected by <picture>. */
-.okkCaseCard .caseImg picture { position:absolute; inset:0; width:100%; height:100%; }
-.okkCaseCard .caseImgPhoto { width:100%; height:100%; object-fit:cover; object-position:center; }
+/* OKK and Hobbist have full-bleed cover artwork with safe decorative
+   backgrounds. Use the same grid, responsive aspect ratios and center crop.
+   The desktop sidecar selects its portrait artwork through <picture>. */
+.fullBleedCaseCard .caseImg picture { position:absolute; inset:0; width:100%; height:100%; }
+.fullBleedCaseCard .caseImgPhoto { width:100%; height:100%; object-fit:cover; object-position:center; }

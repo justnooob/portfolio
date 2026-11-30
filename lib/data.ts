@@ -590,6 +590,7 @@ export const projects: Project[] = [
   // MOBILE
   {
     slug: 'hobbist',
+    sidecarPcThumb: { dark: '/projects/hobbist/thumb-pc-dark.jpg', light: '/projects/hobbist/thumb-pc-light.jpg' },
     category: 'mobile',
     isProduct: true,
     productTags: ['B2C', 'Telegram Mini App', 'Web'],
