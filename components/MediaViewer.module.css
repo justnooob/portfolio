@@ -88,7 +88,8 @@
   height: 100%;
   overflow: hidden;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
 }
 
 .compareAfter,
@@ -120,6 +121,17 @@
   transform: translateX(-1.5px);
   cursor: ew-resize;
   z-index: 4;
+}
+
+/* Invisible full-height hit strip. The visual divider stays 3px wide. */
+.compareHandle::before {
+  content: '';
+  position: absolute;
+  inset: 0 -26px;
+}
+.compareHandle:focus-visible .compareGrip {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .compareGrip {
@@ -276,5 +288,15 @@
   .lightboxClose {
     top: 12px;
     right: 12px;
+  }
+}
+
+/* Keep the explicit fullscreen action discoverable on touch screens. */
+.mediaExpand:focus-visible { opacity: 1; }
+@media (hover: none), (pointer: coarse) {
+  .mediaExpandCompare {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
   }
 }

@@ -61,66 +61,81 @@ export function CompareView({
   onSurfaceClick?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
-  // Был ли это драг (двигали ручку) — чтобы клик после перетаскивания не открывал фулскрин
-  const dragged = useRef(false);
+  const gesture = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    startPos: number;
+    width: number;
+    mode: 'pending' | 'drag' | 'scroll';
+  } | null>(null);
+  const suppressClick = useRef(false);
   const [beforeFail, setBeforeFail] = useState(false);
   const [afterFail, setAfterFail] = useState(false);
 
-  const update = useCallback(
-    (clientX: number) => {
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const p = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
-      onPos(p);
-    },
-    [onPos]
-  );
+  const startGesture = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || gesture.current) return;
+    const width = e.currentTarget.getBoundingClientRect().width;
+    if (!width) return;
+    const onHandle = (e.target as Element).closest(`.${styles.compareHandle}`) !== null;
+    suppressClick.current = onHandle;
+    gesture.current = {
+      id: e.pointerId, x: e.clientX, y: e.clientY,
+      startPos: pos, width, mode: 'pending',
+    };
+    // Capture keeps the gesture active even when the finger leaves the image.
+    // No preventDefault: native vertical scrolling and pinch zoom remain available.
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
 
-  useEffect(() => {
-    const move = (e: PointerEvent) => {
-      if (dragging.current) {
-        dragged.current = true;
-        update(e.clientX);
+  const moveGesture = (e: React.PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId || g.mode === 'scroll') return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (g.mode === 'pending') {
+      // A small dead zone separates a tap from an intentional swipe.
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+      suppressClick.current = true;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        g.mode = 'scroll';
+        return;
       }
-    };
-    const up = () => {
-      dragging.current = false;
-      // Сбрасываем флаг драга после того, как успеет сгенерироваться click,
-      // чтобы этот click не открыл фулскрин
-      if (dragged.current) setTimeout(() => { dragged.current = false; }, 0);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-  }, [update]);
+      g.mode = 'drag';
+    }
+    // Relative motion avoids jumping when grabbing anywhere on the image.
+    onPos(Math.max(0, Math.min(100, g.startPos + dx / g.width * 100)));
+  };
 
-  const startDrag = (e: React.PointerEvent) => {
-    // NB: не вызываем preventDefault на pointerdown — иначе браузер подавляет
-    // совместимые mouse-события (mousemove) на всё время жеста, и кастомный
-    // курсор (слушает mousemove) застывает на месте до отпускания.
-    e.stopPropagation();
-    dragging.current = true;
-    dragged.current = false;
-    update(e.clientX);
+  const finishGesture = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (gesture.current?.id !== e.pointerId) return;
+    if (e.type !== 'pointerup') suppressClick.current = true;
+    gesture.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
   };
 
   const handleSurfaceClick = (e: React.MouseEvent) => {
-    if (!onSurfaceClick) return;
-    // Не открываем, если это было перетаскивание ручки или клик по самой ручке
-    if (dragged.current) return;
-    if ((e.target as HTMLElement).closest(`.${styles.compareHandle}`)) return;
-    onSurfaceClick();
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      e.stopPropagation();
+      return;
+    }
+    if ((e.target as Element).closest(`.${styles.compareHandle}`)) return;
+    onSurfaceClick?.();
   };
+
 
   return (
     <div
       ref={ref}
       className={styles.compareInner}
+      onPointerDown={startGesture}
+      onPointerMove={moveGesture}
+      onPointerUp={finishGesture}
+      onPointerCancel={finishGesture}
+      onLostPointerCapture={finishGesture}
       onClick={handleSurfaceClick}
       style={onSurfaceClick ? { cursor: 'zoom-in' } : undefined}
     >
@@ -152,7 +167,26 @@ export function CompareView({
       </div>
 
       {/* Handle */}
-      <div className={styles.compareHandle} style={{ left: `${pos}%` }} onPointerDown={startDrag}>
+      <div
+        className={styles.compareHandle}
+        style={{ left: `${pos}%` }}
+        role="slider"
+        tabIndex={0}
+        aria-label="Before / after comparison"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pos)}
+        onKeyDown={(e) => {
+          const values: Record<string, number> = {
+            ArrowLeft: pos - 5, ArrowRight: pos + 5,
+            ArrowDown: pos - 5, ArrowUp: pos + 5, Home: 0, End: 100,
+          };
+          if (!Object.prototype.hasOwnProperty.call(values, e.key)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          onPos(Math.max(0, Math.min(100, values[e.key])));
+        }}
+      >
         <div
           className={styles.compareGrip}
           style={item.handleColor ? { background: item.handleColor, color: item.handleIconColor ?? '#fff' } : undefined}
