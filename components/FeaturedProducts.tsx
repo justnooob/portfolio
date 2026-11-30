@@ -42,6 +42,15 @@ function CaseCard({
   const pcThumb = sidecar && product.sidecarPcThumb && !pcFailed[theme]
     ? product.sidecarPcThumb[theme] : undefined;
 
+  // New Hobbist palette: refresh all image candidates without renaming assets.
+  const coverRevision = product.slug === 'hobbist' && c.slug !== 'interests-library'
+    ? '7d18798' : undefined;
+  const coverUrl = (url: string) => coverRevision ? `${url}?v=${coverRevision}` : url;
+  const coverSrcSet = (url: string) => responsiveImage(url)?.split(',').map((candidate) => {
+    const [src, ...descriptor] = candidate.trim().split(/\s+/);
+    return [coverUrl(src), ...descriptor].join(' ');
+  }).join(', ');
+
   return (
     <div
       ref={cardRef}
@@ -67,17 +76,17 @@ function CaseCard({
           ) : (
             <picture>
               {pcThumb && responsiveImage(pcThumb) && <source media="(min-width: 1025px)"
-                type="image/webp" srcSet={responsiveImage(pcThumb)} sizes="(min-width: 1440px) 640px, 50vw" />}
+                type="image/webp" srcSet={coverSrcSet(pcThumb)} sizes="(min-width: 1440px) 640px, 50vw" />}
               {pcThumb && (
                 <source
                   media="(min-width: 1025px)"
-                  srcSet={pcThumb}
+                  srcSet={coverUrl(pcThumb)}
                 />
               )}
-              {responsiveImage(thumb) && <source type="image/webp" srcSet={responsiveImage(thumb)}
+              {responsiveImage(thumb) && <source type="image/webp" srcSet={coverSrcSet(thumb)}
                 sizes={wide ? '(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 900px' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px'} />}
               <img
-                src={thumb}
+                src={coverUrl(thumb)}
                 alt={c.name[locale]}
                 className={styles.caseImgPhoto}
                 loading="lazy"
