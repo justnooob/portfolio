@@ -1,5 +1,7 @@
 // Optimized display variants; original JPEGs remain available as fallbacks.
 const sources: Record<string, string> = {
+  "/projects/hobbist/thumb-pc-dark.jpg": "/projects/hobbist/thumb-pc-dark-421.webp 421w, /projects/hobbist/thumb-pc-dark-800.webp 800w",
+  "/projects/hobbist/thumb-pc-light.jpg": "/projects/hobbist/thumb-pc-light-421.webp 421w, /projects/hobbist/thumb-pc-light-800.webp 800w",
   "/projects/banner-bg-dark.jpg": "/projects/banner-bg-dark-480.webp 480w, /projects/banner-bg-dark-1600.webp 1600w",
   "/projects/banner-bg-light.jpg": "/projects/banner-bg-light-480.webp 480w, /projects/banner-bg-light-1600.webp 1600w",
   "/projects/hobbist/chats/thumb-dark.jpg": "/projects/hobbist/chats/thumb-dark-480.webp 480w, /projects/hobbist/chats/thumb-dark-679.webp 679w",
