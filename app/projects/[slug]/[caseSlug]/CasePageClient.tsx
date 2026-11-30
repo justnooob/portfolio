@@ -145,7 +145,7 @@ export default function CasePageClient({ productSlug, caseSlug }: Props) {
                 ? product.productTags
                 : [product.name[locale]]
               ).map((tag) => (
-                <span key={tag} className={styles.tag}>{tag}</span>
+                <span key={tag} className={styles.tag} data-optical-glass>{tag}</span>
               ))}
             </div>
             <div className={styles.year}>{product.year}</div>

@@ -56,7 +56,7 @@ export default function ProductPageClient({ slug }: { slug: string }) {
           <div className={styles.heroTop}>
             <div className={styles.tags}>
               {project.tags[locale].map((tag) => (
-                <span key={tag} className={styles.tag}>{tag}</span>
+                <span key={tag} className={styles.tag} data-optical-glass>{tag}</span>
               ))}
             </div>
             <div className={styles.year}>{project.year}</div>
