@@ -20,29 +20,39 @@ import NevaTripTeaser from './NevaTripTeaser';
 export default function ProjectsIndexPage() {
   const { locale } = useApp();
 
-  // Возврат с кейса/проекта по якорю (#slug): плавно докручиваем к нужной
-  // карточке. Старт — с текущей (верхней) позиции, скролл анимированный вниз/вверх.
-  // offset -70 под фиксированный nav, чтобы заголовок/теги не уходили под него.
+  // Resolve anchors after the page mounts; native scroll is a valid fallback.
   useEffect(() => {
-    const hash = decodeURIComponent(window.location.hash.slice(1));
-    if (!hash) return;
+    let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
     const run = (attempt = 0) => {
       if (cancelled) return;
-      const el = document.getElementById(hash);
-      const lenis = (window as unknown as {
-        lenis?: { scrollTo: (t: Element | number, o?: { offset?: number }) => void };
-      }).lenis;
-      if (!el || !lenis?.scrollTo) {
-        if (attempt < 50) setTimeout(() => run(attempt + 1), 80);
-        else if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const hash = window.location.hash.slice(1);
+      if (!hash) return;
+      let id: string;
+      try { id = decodeURIComponent(hash); } catch { return; }
+      const el = document.getElementById(id);
+      if (!el) {
+        if (attempt < 20) timer = setTimeout(() => run(attempt + 1), 80);
         return;
       }
-      lenis.scrollTo(el, { offset: -70 });
+      const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - 70);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (window.lenis) window.lenis.scrollTo(top, { force: true, immediate: reduce });
+      else window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
     };
-    // Короткая задержка — ждём когда Next.js завершит рендер DOM
-    setTimeout(() => run(), 50);
-    return () => { cancelled = true; };
+    const fromHash = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => run(), 80);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    window.addEventListener('popstate', fromHash);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener('hashchange', fromHash);
+      window.removeEventListener('popstate', fromHash);
+    };
   }, []);
 
   return (

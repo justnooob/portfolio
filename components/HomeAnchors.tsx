@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-const targets = new Set(['okk-pro', 'hobbist']);
+const targets = new Set(['okk-pro', 'hobbist', 'smetter']);
 
 /** Keep native links and history while coordinating anchor jumps with Lenis. */
 export default function HomeAnchors({ ready }: { ready: boolean }) {
@@ -17,7 +17,7 @@ export default function HomeAnchors({ ready }: { ready: boolean }) {
       const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - 84);
       if (window.lenis) window.lenis.scrollTo(top, { immediate: immediate || reduce, force: true });
       else window.scrollTo({ top, behavior: immediate || reduce ? 'auto' : 'smooth' });
-      target.focus({ preventScroll: true });
+      // Scrolling does not require focusing the entire project section.
     };
     const fromHash = () => {
       const id = window.location.hash.slice(1);
@@ -31,7 +31,7 @@ export default function HomeAnchors({ ready }: { ready: boolean }) {
       if (!link) return;
       const url = new URL(link.href);
       const id = url.hash.slice(1);
-      if (url.origin !== window.location.origin || url.pathname !== '/' || !targets.has(id)) return;
+      if (window.location.pathname !== '/' || url.origin !== window.location.origin || url.pathname !== '/' || !targets.has(id)) return;
       event.preventDefault();
       window.history.pushState(null, '', `/#${id}`);
       scrollToTarget(id);

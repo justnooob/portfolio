@@ -130,16 +130,12 @@
 }
 
 /* FULL-WIDTH CONTENT */
-.productContent {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
+/* Content must remain visible even if a scroll animation never initializes. */
+.productContent { opacity: 1; }
 
-.productContentVisible {
-  opacity: 1;
-  transform: none;
-}
+/* The anchor is a noninteractive focus target, not a focusable control.
+   Links and buttons retain their own keyboard focus indication. */
+.product:focus { outline: none; }
 
 /* ── CASE CARDS GRID ────────────────────────────────────── */
 .casesGrid {

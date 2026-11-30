@@ -3,6 +3,7 @@
 import { ReactNode, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
+import { scrollEffects } from '@/lib/scroll-effects';
 
 /**
  * Плавные переходы между страницами через AnimatePresence.
@@ -17,7 +18,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
   // На каждой смене страницы скроллим вверх (без анимации,
   // т.к. exit-анимация уже идёт). Lenis сам уважает immediate.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !window.location.hash) {
       if (window.lenis) {
         window.lenis.scrollTo(0, { immediate: true, force: true });
       } else {
@@ -34,6 +35,10 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        onAnimationComplete={() => {
+          // Recalculate after the incoming page is mounted and its layout settles.
+          scrollEffects.refresh();
+        }}
         style={{ minHeight: '100vh' }}
       >
         {children}

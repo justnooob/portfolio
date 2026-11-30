@@ -36,8 +36,8 @@ const sources: Record<string, string> = {
   "/projects/smetter/procurement/thumb-light.jpg": "/projects/smetter/procurement/thumb-light-480.webp 480w, /projects/smetter/procurement/thumb-light-800.webp 800w",
   "/projects/smetter/tasks/thumb-dark.jpg": "/projects/smetter/tasks/thumb-dark-480.webp 480w, /projects/smetter/tasks/thumb-dark-800.webp 800w",
   "/projects/smetter/tasks/thumb-light.jpg": "/projects/smetter/tasks/thumb-light-480.webp 480w, /projects/smetter/tasks/thumb-light-800.webp 800w",
-  "/projects/smetter/thumb-pc-dark.jpg": "/projects/smetter/thumb-pc-dark-421.webp 421w",
-  "/projects/smetter/thumb-pc-light.jpg": "/projects/smetter/thumb-pc-light-421.webp 421w",
+  "/projects/smetter/thumb-pc-dark.jpg": "/projects/smetter/thumb-pc-dark-421.webp 421w, /projects/smetter/thumb-pc-dark-800.webp 800w",
+  "/projects/smetter/thumb-pc-light.jpg": "/projects/smetter/thumb-pc-light-421.webp 421w, /projects/smetter/thumb-pc-light-800.webp 800w",
   "/maksim-sorokin-product-designer.jpg": "/maksim-sorokin-product-designer-480.webp 480w, /maksim-sorokin-product-designer-544.webp 544w"
 };
 
