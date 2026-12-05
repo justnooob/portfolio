@@ -358,3 +358,13 @@
     display: inline-flex;
   }
 }
+
+
+/* Scroll state: keep the header legible over both bright and dark imagery. */
+.navScrolled {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border-bottom-color: color-mix(in srgb, var(--text-strong) 14%, transparent);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.10);
+}
