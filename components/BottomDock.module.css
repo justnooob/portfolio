@@ -264,3 +264,35 @@
 :global([data-theme='dark']) .dock { background:var(--glass-chip); border-color:var(--glass-border); box-shadow:var(--glass-shadow); backdrop-filter:blur(10px) saturate(145%); -webkit-backdrop-filter:blur(10px) saturate(145%); }
 :global([data-theme='dark']) .dock::after { padding:1px; }
 :global([data-theme='dark']) .dock[data-glass-lens] { backdrop-filter:var(--glass-lens) blur(3px) saturate(145%); -webkit-backdrop-filter:var(--glass-lens) blur(3px) saturate(145%); }
+
+
+/* Stronger glass surface: the dock stays distinct over white screenshots
+   and dark photography instead of inheriting too much of the image below. */
+.dock {
+  background: rgba(17, 20, 29, 0.88);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16) inset,
+    0 18px 54px rgba(0, 0, 0, 0.34),
+    0 4px 14px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+}
+[data-theme='light'] .dock {
+  background: rgba(250, 251, 253, 0.91);
+  border-color: rgba(35, 45, 65, 0.20);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.88) inset,
+    0 18px 54px rgba(20, 28, 42, 0.14),
+    0 4px 14px rgba(20, 28, 42, 0.09);
+  backdrop-filter: blur(30px) saturate(155%);
+  -webkit-backdrop-filter: blur(30px) saturate(155%);
+}
+@media(min-width:901px) {
+  .dock, [data-theme='light'] .dock {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    border-color: color-mix(in srgb, var(--text-strong) 20%, transparent);
+    backdrop-filter: blur(30px) saturate(165%);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+  }
+}
